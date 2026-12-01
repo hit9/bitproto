@@ -50,7 +50,10 @@ class PyFormatter(Formatter):
     @override(Formatter)
     def format_docstring(self, *comments: str) -> List[str]:
         strings = ['"""']
-        strings.extend([comment for comment in comments])
+        strings.extend(
+            comment.replace("\\", "\\\\").replace('"""', '\\"\\"\\"')
+            for comment in comments
+        )
         strings.append('"""')
         return strings
 
@@ -62,7 +65,9 @@ class PyFormatter(Formatter):
 
     @override(Formatter)
     def format_str_value(self, value: str) -> str:
-        return '"{0}"'.format(value)
+        # repr() returns a valid Python string literal, escaping quotes,
+        # backslashes and control characters. See issue #88.
+        return repr(value)
 
     @override(Formatter)
     def format_int_value(self, value: int) -> str:

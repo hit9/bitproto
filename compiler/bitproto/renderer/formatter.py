@@ -117,6 +117,26 @@ class CaseStyle(Enum_):
         return mapping.get(name, cls.KEEP)
 
 
+def format_c_style_str_value(value: str) -> str:
+    """Format given string value as a double-quoted string literal with C-style
+    escaping, shared by C and Go formatters.
+
+    Characters that would otherwise terminate or break the literal (double
+    quotes, backslashes and control characters) are escaped, so that the result
+    is always a single valid string literal.
+    """
+    escapes = {"\\": "\\\\", '"': '\\"', "\t": "\\t", "\n": "\\n", "\r": "\\r"}
+    chars: List[str] = []
+    for char in value:
+        if char in escapes:
+            chars.append(escapes[char])
+        elif ord(char) < 0x20 or ord(char) == 0x7F:
+            chars.append("\\{0:03o}".format(ord(char)))
+        else:
+            chars.append(char)
+    return '"{0}"'.format("".join(chars))
+
+
 class Formatter:
     """Generic language specific formatter."""
 

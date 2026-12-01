@@ -5,12 +5,35 @@ bitproto.options
 Options bitproto supports.
 """
 
+import keyword
+import re
 from dataclasses import dataclass
 from typing import Callable, Optional, Tuple, Union
 
 Value = Union[bool, int, str]
 Validator = Callable[..., bool]
 OptionDescriptors = Tuple["OptionDescriptor", ...]
+
+
+def _is_python_module_name(value: str) -> bool:
+    """Whether value is a valid dotted python module name (or empty).
+    Guards generated import statements against code injection. See issue #88.
+    """
+    if not value:
+        return True
+    return all(
+        part.isidentifier() and not keyword.iskeyword(part) for part in value.split(".")
+    )
+
+
+_c_identifier_re = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+
+
+def _is_c_name_prefix(value: str) -> bool:
+    """Whether value is a valid C identifier (or empty), used as the name
+    prefix of generated C definitions. See issue #88.
+    """
+    return not value or bool(_c_identifier_re.fullmatch(value))
 
 
 @dataclass(frozen=True)
@@ -44,7 +67,7 @@ PROTO_OPTTIONS: OptionDescriptors = (
     OptionDescriptor(
         "c.name_prefix",
         "",
-        None,
+        _is_c_name_prefix,
         "Name prefix of generated C defintions, defaults to empty.",
     ),
     OptionDescriptor(
@@ -56,7 +79,7 @@ PROTO_OPTTIONS: OptionDescriptors = (
     OptionDescriptor(
         "py.module_name",
         "",
-        None,
+        _is_python_module_name,
         "Module name of current python module, to be imported, e.g. example_bp",
     ),
 )

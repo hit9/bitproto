@@ -21,7 +21,11 @@ from bitproto._ast import (
     Uint,
 )
 from bitproto.errors import InternalError
-from bitproto.renderer.formatter import CaseStyleMapping, Formatter
+from bitproto.renderer.formatter import (
+    CaseStyleMapping,
+    Formatter,
+    format_c_style_str_value,
+)
 from bitproto.utils import override
 
 
@@ -89,7 +93,7 @@ class CFormatter(Formatter):
 
     @override(Formatter)
     def format_str_value(self, value: str) -> str:
-        return '"{0}"'.format(value)
+        return format_c_style_str_value(value)
 
     @override(Formatter)
     def format_int_value(self, value: int) -> str:
