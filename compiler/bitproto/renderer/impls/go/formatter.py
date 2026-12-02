@@ -21,7 +21,11 @@ from bitproto._ast import (
     Uint,
 )
 from bitproto.errors import InternalError
-from bitproto.renderer.formatter import CaseStyleMapping, Formatter
+from bitproto.renderer.formatter import (
+    CaseStyleMapping,
+    Formatter,
+    format_c_style_str_value,
+)
 from bitproto.utils import cast_or_raise, override
 
 
@@ -59,9 +63,10 @@ class GoFormatter(Formatter):
     @override(Formatter)
     def format_import_statement(self, t: Proto, as_name: Optional[str] = None) -> str:
         path = t.get_option_as_string_or_raise("go.package_path") or f"{t.name}_bp"
+        path_literal = self.format_str_value(path)
         if as_name:
-            return f'import {as_name} "{path}"'
-        return f'import "{path}"'
+            return f"import {as_name} {path_literal}"
+        return f"import {path_literal}"
 
     ###################
     # Value literals
@@ -75,7 +80,8 @@ class GoFormatter(Formatter):
 
     @override(Formatter)
     def format_str_value(self, value: str) -> str:
-        return '"{0}"'.format(value)
+        # Go permits a literal byte order mark only at the start of a file.
+        return format_c_style_str_value(value).replace("\ufeff", r"\uFEFF")
 
     @override(Formatter)
     def format_int_value(self, value: int) -> str:
