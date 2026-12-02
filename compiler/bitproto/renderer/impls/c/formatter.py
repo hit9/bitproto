@@ -93,7 +93,8 @@ class CFormatter(Formatter):
 
     @override(Formatter)
     def format_str_value(self, value: str) -> str:
-        return format_c_style_str_value(value)
+        # Escaped question marks cannot start C trigraphs.
+        return format_c_style_str_value(value).replace("?", r"\?")
 
     @override(Formatter)
     def format_int_value(self, value: int) -> str:

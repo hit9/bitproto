@@ -6,7 +6,6 @@ Options bitproto supports.
 """
 
 import keyword
-import re
 from dataclasses import dataclass
 from typing import Callable, Optional, Tuple, Union
 
@@ -26,14 +25,9 @@ def _is_python_module_name(value: str) -> bool:
     )
 
 
-_c_identifier_re = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
-
-
 def _is_c_name_prefix(value: str) -> bool:
-    """Whether value is a valid C identifier (or empty), used as the name
-    prefix of generated C definitions. See issue #88.
-    """
-    return not value or bool(_c_identifier_re.fullmatch(value))
+    """Allow empty prefixes and Unicode identifiers in generated C names."""
+    return not value or value.isidentifier()
 
 
 @dataclass(frozen=True)

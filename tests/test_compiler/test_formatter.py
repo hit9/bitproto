@@ -120,6 +120,12 @@ def test_issue_88_c_go_format_str_value(value, expect):
     assert GoFormatter().format_str_value(value) == expect
 
 
+def test_issue_88_language_specific_string_escapes():
+    assert CFormatter().format_str_value("a??=b") == r'"a\?\?=b"'
+    assert GoFormatter().format_str_value("a??=b") == '"a??=b"'
+    assert GoFormatter().format_str_value("a\ufeffb") == r'"a\uFEFFb"'
+
+
 @pytest.mark.parametrize(
     "lang, expect",
     [
@@ -140,22 +146,27 @@ def test_issue_88_c_go_string_constant_escapes(lang, expect):
     assert found
 
 
-def test_issue_88_py_docstring_injection():
-    proto_string = '''
+@pytest.mark.parametrize(
+    "comment",
+    ['""" ; INJECTED = True ; _ = """', "NUL \0 followed by literal " + r"\x00"],
+)
+def test_issue_88_py_docstring(comment):
+    proto_string = f"""
     proto example
-    // """ ; INJECTED = True ; _ = """
-    message Foo {
+    // {comment}
+    message Foo {{
         bool a = 1;
-    }
-    '''
+    }}
+    """
     proto = parse_string(proto_string)
     out_string = renderer_registry["py"][0](proto).render_string()
 
     namespace = {}
     exec(compile(out_string, "example_bp.py", "exec"), namespace)
 
-    assert "Foo" in namespace
-    assert "INJECTED" not in namespace
+    foo = namespace["Foo"]
+    assert foo.__doc__.strip() == comment
+    assert "INJECTED" not in vars(foo)
 
 
 @pytest.mark.parametrize(
@@ -172,6 +183,14 @@ def test_issue_88_invalid_option_values(option):
     proto_string = f"proto example\n{option}\nconst A = 1;"
     with pytest.raises(InvalidOptionValue):
         parse_string(proto_string)
+
+
+def test_issue_88_unicode_c_name_prefix():
+    proto = parse_string('proto example\noption c.name_prefix = "温度_"\nconst S = 1;')
+    assert any(
+        "#define 温度_S 1" in renderer(proto).render_string()
+        for renderer in renderer_registry["c"]
+    )
 
 
 def test_issue_88_py_module_name_import():

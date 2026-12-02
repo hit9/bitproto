@@ -51,7 +51,9 @@ class PyFormatter(Formatter):
     def format_docstring(self, *comments: str) -> List[str]:
         strings = ['"""']
         strings.extend(
-            comment.replace("\\", "\\\\").replace('"""', '\\"\\"\\"')
+            comment.replace("\\", "\\\\")
+            .replace('"""', '\\"\\"\\"')
+            .replace("\0", r"\x00")
             for comment in comments
         )
         strings.append('"""')

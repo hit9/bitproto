@@ -121,9 +121,8 @@ def format_c_style_str_value(value: str) -> str:
     """Format given string value as a double-quoted string literal with C-style
     escaping, shared by C and Go formatters.
 
-    Characters that would otherwise terminate or break the literal (double
-    quotes, backslashes and control characters) are escaped, so that the result
-    is always a single valid string literal.
+    Handles escapes common to both languages. Each backend applies its
+    additional source-character restrictions.
     """
     escapes = {"\\": "\\\\", '"': '\\"', "\t": "\\t", "\n": "\\n", "\r": "\\r"}
     chars: List[str] = []
