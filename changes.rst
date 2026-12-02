@@ -1,5 +1,21 @@
 .. currentmodule:: bitproto
 
+Version 1.3.3
+-------------
+
+.. _version-1.3.3:
+
+- Security fix: String constants from ``.bitproto`` files are now properly
+  escaped when rendered into generated Python, C/C++ and Go code. Previously
+  a crafted string could close the generated string literal and inject code
+  into the generated source (CWE-94). Escaping is target-specific: Python
+  renders literals via ``repr``, C additionally escapes ``?`` to prevent
+  trigraphs, and Go escapes a literal byte order mark. Python docstrings are
+  escaped as well. Issue #88, PR #89.
+- The compiler options ``py.module_name`` and ``c.name_prefix`` are now
+  validated as identifiers, rejecting values that could break out into the
+  generated source. Unicode identifiers remain allowed in ``c.name_prefix``.
+
 Version 1.3.2
 -------------
 
